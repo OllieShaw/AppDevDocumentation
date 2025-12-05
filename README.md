@@ -1,8 +1,8 @@
-# companyLogin Documentation
+# CompanyLogin Documentation
 
 ## Overview
 
-`companyLogin` is the main class of the companyAzureLogin NuGet package. It provides a unified interface for Azure AD authentication and Microsoft Graph API integration across both console applications and ASP.NET Core web applications.
+`CompanyLogin` is the main class of the CompanyAzureLogin NuGet package. It provides a unified interface for Azure AD authentication and Microsoft Graph API integration across both console applications and ASP.NET Core web applications.
 
 ## Features
 
@@ -15,7 +15,7 @@
 ## Installation
 
 ```bash
-dotnet add package companyAzureLogin
+dotnet add package CompanyAzureLogin
 ```
 
 ## Configuration
@@ -41,7 +41,7 @@ Helper method that automatically loads Azure AD settings from `BaseCredsRetrieve
 ### Console Application
 
 ```csharp
-public companyLogin(bool forceLoginRightNow = true, bool logToConsole = true)
+public CompanyLogin(bool forceLoginRightNow = true, bool logToConsole = true)
 ```
 
 Initiates interactive browser-based authentication, caches tokens locally, and automatically finds an available localhost port for OAuth redirect.
@@ -49,8 +49,8 @@ Initiates interactive browser-based authentication, caches tokens locally, and a
 ### Web Application
 
 ```csharp
-public companyLogin(GraphServiceClient userGraph, ITokenAcquisition tokenAcquisition, 
-    IHttpContextAccessor httpContextAccessor, ILogger<companyLogin>? logger)
+public CompanyLogin(GraphServiceClient userGraph, ITokenAcquisition tokenAcquisition, 
+    IHttpContextAccessor httpContextAccessor, ILogger<CompanyLogin>? logger)
 ```
 
 Called by the DI container. Not used directly in application code.
@@ -85,7 +85,7 @@ TokenCredential token = await login.GetTokenCredentialForUserAsync();
 Sends email using app-only permissions on behalf of a specified user.
 
 ```csharp
-await login.SendMailAsUserAsync(message, "sender@company-fuel.co.uk");
+await login.SendMailAsUserAsync(message, "sender@Company-fuel.co.uk");
 ```
 
 ### `SendMailAsCurrentUserAsync(Message message, bool saveToSent)`
@@ -101,17 +101,17 @@ await login.SendMailAsCurrentUserAsync(message);
 ### Console Application
 
 ```csharp
-using companyAzureLogin;
+using CompanyAzureLogin;
 using Azure.Core;
 
 // Initialize with interactive login
-companyLogin login = new companyLogin(true);
+CompanyLogin login = new CompanyLogin(true);
 
 // Get app-only token credential for Azure services
 TokenCredential token = login.GetTokenCredentialForApp();
 
-// Use with company Database (companyAzureDataAccess package)
-TradingContext context = companyDatabase.GetContext<TradingContext>(token);
+// Use with Company Database (CompanyAzureDataAccess package)
+TradingContext context = CompanyDatabase.GetContext<TradingContext>(token);
 
 // Access Microsoft Graph
 var user = login.LoggedInUser;
@@ -125,7 +125,7 @@ Console.WriteLine($"Authenticated as: {user.DisplayName}");
 ```csharp
 using Microsoft.AspNetCore.Authentication.OpenIdConnect;
 using Microsoft.Identity.Web;
-using companyAzureLogin;
+using CompanyAzureLogin;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -135,12 +135,12 @@ builder.Services
     .EnableTokenAcquisitionToCallDownstreamApi(new[] { "User.Read" })
     .AddDistributedTokenCaches()
     .AddMicrosoftGraph()
-    .AddcompanyLogin()
-    .SetcompanyDbConnectionObjectAsSingleton(token =>
-        companyCredentials.GetBasePostgresqlcreds(token));
+    .AddCompanyLogin()
+    .SetCompanyDbConnectionObjectAsSingleton(token =>
+        CompanyCredentials.GetBasePostgresqlcreds(token));
 
-builder.Services.AddcompanyRedisConnection(keyPrefix: "YourAppName");
-builder.Services.RegisterDbContext<TradingContext>(companyDatabaseName.trading.ToString());
+builder.Services.AddCompanyRedisConnection(keyPrefix: "YourAppName");
+builder.Services.RegisterDbContext<TradingContext>(CompanyDatabaseName.trading.ToString());
 
 var app = builder.Build();
 app.UseAuthentication();
@@ -156,9 +156,9 @@ app.Run();
 [Route("api/[controller]")]
 public class EmailController : ControllerBase
 {
-    private readonly companyLogin _login;
+    private readonly CompanyLogin _login;
 
-    public EmailController(companyLogin login) => _login = login;
+    public EmailController(CompanyLogin login) => _login = login;
 
     [HttpPost("send")]
     public async Task<IActionResult> SendEmail([FromBody] EmailRequest request)
@@ -190,7 +190,7 @@ public class EmailController : ControllerBase
 
 **Console Apps**: Tokens cached in local application data folder (`msalcache.bin`)
 
-**Web Apps**: Managed by Microsoft Identity Web via `.AddDistributedTokenCaches()` and `.AddcompanyRedisConnection()`
+**Web Apps**: Managed by Microsoft Identity Web via `.AddDistributedTokenCaches()` and `.AddCompanyRedisConnection()`
 
 ## Required Permissions
 
